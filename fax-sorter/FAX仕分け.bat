@@ -85,18 +85,35 @@ def process(p):
     shutil.move(str(p), str(dest))
     print(f"{p.name} -> {folder.name}")
 
+def candidates():
+    for p in sorted(WATCH_DIR.rglob("*")):
+        if p.is_file() and OUT_DIR not in p.parents:
+            yield p
+
 def main():
+    existed = WATCH_DIR.exists()
     WATCH_DIR.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     once = "--once" in sys.argv
-    print("監視中:", WATCH_DIR)
+    print("見張っているフォルダ:", WATCH_DIR)
+    if not existed:
+        print("!! このフォルダは存在しなかったので新しく作りました。FAXの保存先が違う可能性があります。")
+    last = None
     while True:
-        for p in sorted(WATCH_DIR.iterdir()):
-            if p.is_file() and (p.suffix.lower() == ".pdf" or p.suffix == "") and is_ready(p):
-                try:
-                    process(p)
-                except Exception as e:
-                    print("エラー:", p.name, e)
+        files = list(candidates())
+        names = [f.name for f in files]
+        if names != last:
+            print(f"[{time.strftime('%H:%M:%S')}] フォルダ内のファイル: {len(files)}個", names[:10])
+            last = names
+        for p in files:
+            if p.suffix.lower() in (".pdf", "") :
+                if is_ready(p):
+                    try:
+                        process(p)
+                    except Exception as e:
+                        print("エラー:", p.name, e)
+            else:
+                print("  PDF以外のためスキップ:", p.name)
         if once:
             break
         time.sleep(INTERVAL)
