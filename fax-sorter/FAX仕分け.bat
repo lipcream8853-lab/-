@@ -8,8 +8,8 @@ import re, shutil, sys, time, unicodedata
 from pathlib import Path
 
 # ===== 設定（ここだけ変えてください） =====
-WATCH_DIR = Path(r"C:\FAX\受信")      # FAXのPDFが届くフォルダ
-OUT_DIR   = Path(r"C:\FAX\仕分け済み")  # 番号ごとのフォルダを作る場所
+WATCH_DIR = Path(r"C:\Users\user\Desktop\FAX受信文書")      # FAXのPDFが届くフォルダ
+OUT_DIR   = Path(r"C:\Users\user\Desktop\FAX仕分け済み")  # 番号ごとのフォルダを作る場所
 # 番号の近くにこの言葉があれば、その番号を優先（送信元の番号）
 KEYWORDS  = ["送信元", "発信元", "差出人", "FROM", "From", "TEL", "Tel", "FAX", "Fax", "ファックス"]
 USE_OCR   = True      # 文字が取れない（画像だけの）PDFをOCRで読む。要 Tesseract
