@@ -1,4 +1,4 @@
-@echo off & chcp 65001 >nul & where py >nul 2>&1 || (echo Python wo install shimasu... & winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements & echo. & echo Owattara kono gamen wo tojite, kono file wo mou ichido double-click shite kudasai. & pause & exit /b) & py -m pip install -q pypdf pypdfium2 & py -x "%~f0" & pause & exit /b
+@echo off & chcp 65001 >nul & where py >nul 2>&1 || (echo Python wo install shimasu... & winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements & echo. & echo Owattara kono gamen wo tojite, kono file wo mou ichido double-click shite kudasai. & pause & exit /b) & (if not exist "C:\Program Files\Tesseract-OCR\tesseract.exe" winget install -e --id UB-Mannheim.TesseractOCR --accept-package-agreements --accept-source-agreements) & py -m pip install -q pypdf pypdfium2 pytesseract pillow & py -x "%~f0" & pause & exit /b
 # -*- coding: utf-8 -*-
 """FAX PDF 自動仕分けツール（Windows用）
 監視フォルダに届いたPDFから電話番号を読み取り、番号ごとのフォルダへ移動します。
@@ -25,11 +25,12 @@ def pdf_text(path):
 
 def ocr_text(path):
     import pypdfium2 as pdfium, pytesseract
+    pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
     pdf = pdfium.PdfDocument(str(path))
     out = []
     for i in range(min(2, len(pdf))):
         img = pdf[i].render(scale=3).to_pil()
-        out.append(pytesseract.image_to_string(img, lang="jpn+eng"))
+        out.append(pytesseract.image_to_string(img, lang="eng"))
     return "\n".join(out)
 
 def find_number(text):
@@ -79,6 +80,8 @@ def is_ready(p):
 
 def process(p):
     num = read_number(p)
+    if not num:
+        print("  番号を読み取れませんでした:", p.name)
     folder = OUT_DIR / (num or "未分類")
     folder.mkdir(parents=True, exist_ok=True)
     dest = unique(folder / p.name)
