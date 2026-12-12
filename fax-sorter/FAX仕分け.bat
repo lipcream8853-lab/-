@@ -13,6 +13,16 @@ OUT_DIR   = Path(r"C:\Users\user\Desktop\FAX仕分け済み")  # 番号ごとの
 # 番号の近くにこの言葉があれば、その番号を優先（送信元の番号）
 KEYWORDS  = ["送信元", "発信元", "差出人", "FROM", "From", "TEL", "Tel", "FAX", "Fax", "ファックス"]
 USE_OCR   = True      # 文字が取れない（画像だけの）PDFをOCRで読む。要 Tesseract
+# 番号 → フォルダ名（ここに足せば会社名のフォルダになります。ハイフンなしで書く）
+NAMES = {
+    "0366726294": "サンレー",
+    "0366796290": "サンレー2",
+    "0979276737": "JA2",
+    "0979276836": "JA",
+    "0979542444": "JA耶馬溪",
+    "0979270311": "さいえん",
+    "0979242080": "さいえん本社",
+}
 INTERVAL  = 5         # 何秒ごとに確認するか
 # =========================================
 
@@ -82,7 +92,7 @@ def process(p):
     num = read_number(p)
     if not num:
         print("  番号を読み取れませんでした:", p.name)
-    folder = OUT_DIR / (num or "未分類")
+    folder = OUT_DIR / (NAMES.get(num, num) if num else "未分類")
     folder.mkdir(parents=True, exist_ok=True)
     dest = unique(folder / p.name)
     shutil.move(str(p), str(dest))
